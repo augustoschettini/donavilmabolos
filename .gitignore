@@ -1,0 +1,12 @@
+# Variáveis de ambiente e segredos
+.env
+*.local
+
+# Logs e arquivos do sistema
+*.log
+.DS_Store
+.vscode/
+
+# Arquivos de referencia
+AdobeColor Meu tema de cores.ase
+AdobeColor-Meu tema de cores.jpeg

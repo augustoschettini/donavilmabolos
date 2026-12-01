@@ -3,6 +3,19 @@
 @import url("./sections.css");
 @import url("./footer.css");
 
+:root {
+    --pastel_pink: #FFC5D3;
+    --lavender_blush: #FFEBEF;
+    --rich_mahogany: #29000A;
+    --night_bordeaux: #441924;
+    --bubblegum_pink: #FA6386;
+    --lipstick_red: #F50039;
+    --tea_green: #C7EFCF;
+    --bronze_spice: #CC5803;
+    --cerulean: #4281A4;
+    --jet_blue: #012A36;
+    background-color: var(--lavender_blush);
+}
 body {
   font-family: "Inter", sans-serif;
   margin: 0;
