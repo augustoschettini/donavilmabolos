@@ -299,7 +299,8 @@ def layout(slug, body, base, origin, has_gallery):
 
 def write(path, content):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, encoding="utf-8")
+    path.write_text("\n".join(line.rstrip() for line in content.splitlines()) + "\n",
+                    encoding="utf-8")
 
 
 def build(output, base="/", origin=None, production=False):
@@ -371,14 +372,40 @@ def build(output, base="/", origin=None, production=False):
     return pages
 
 
+def build_pages_root(origin):
+    """Atualiza os HTML publicados pelo GitHub Pages a partir da raiz."""
+    output = ROOT / "dist"
+    pages = build(output, origin=origin, production=True)
+    for slug in pages:
+        relative = Path(slug) if slug.endswith(".html") else Path(slug) / "index.html"
+        html = (output / relative).read_text(encoding="utf-8")
+        html = (html.replace("/media/", "/src/images/")
+                .replace('"/styles/site.css"', '"/src/styles/site.css"')
+                .replace('"/javascript/site.js"', '"/src/javascript/site.js"'))
+        write(ROOT / relative, html)
+    if "galeria" not in pages:
+        (ROOT / "galeria/index.html").unlink(missing_ok=True)
+    for relative in ("robots.txt", "sitemap.xml"):
+        shutil.copyfile(output / relative, ROOT / relative)
+    return pages
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="/")
     parser.add_argument("--origin")
     parser.add_argument("--production", action="store_true")
+    parser.add_argument("--pages-root", action="store_true",
+                        help="Gerar também na raiz publicada pelo GitHub Pages.")
     args = parser.parse_args()
+    if args.pages_root and (not args.production or args.base != "/"):
+        parser.error("--pages-root exige --production e base /.")
     try:
-        pages = build(ROOT / "dist", args.base, args.origin, args.production)
+        if args.pages_root:
+            pages = build_pages_root(args.origin)
+        else:
+            pages = build(ROOT / "dist", args.base, args.origin, args.production)
     except ValueError as error:
         parser.error(str(error))
-    print(f"{len(pages)} páginas geradas em dist/ ({'produção' if args.production else 'preview'}).")
+    destination = "dist/ e raiz" if args.pages_root else "dist/"
+    print(f"{len(pages)} páginas geradas em {destination} ({'produção' if args.production else 'preview'}).")
