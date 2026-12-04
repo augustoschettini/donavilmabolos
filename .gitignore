@@ -10,3 +10,11 @@
 # Arquivos de referencia
 AdobeColor Meu tema de cores.ase
 AdobeColor-Meu tema de cores.jpeg
+identidade-visual.md
+debug.log
+# Saída do build e cache Python
+dist/
+__pycache__/
+docs/
+tests/
+README copy.md
